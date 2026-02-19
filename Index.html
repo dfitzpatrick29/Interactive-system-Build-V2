@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture Field :: System v2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background: #0a0a0a;
+            overflow-x: hidden;
+            overflow-y: auto;
+            font-family: 'Courier New', 'Courier', monospace;
+            color: #cccccc;
+        }
+
+        .canvas-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Info Panel - Top */
+        .info-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #0a0a0a;
+            border-bottom: 2px solid #ff3300;
+            padding: 20px 30px;
+            display: grid;
+            grid-template-columns: 120px 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .system-title {
+            font-size: 11px;
+            color: #ff3300;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: normal;
+        }
+
+        .section-label {
+            font-size: 10px;
+            color: #ff3300;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            font-weight: normal;
+        }
+
+        .rules-list {
+            font-size: 12px;
+            line-height: 1.7;
+            color: #999999;
+        }
+
+        .control-text {
+            font-size: 12px;
+            line-height: 1.7;
+            color: #999999;
+        }
+
+        /* Reflection Panel - Below Canvas */
+        .reflection-panel {
+            position: relative;
+            background: #0a0a0a;
+            border-top: 2px solid #ff3300;
+            padding: 40px 30px;
+            z-index: 100;
+        }
+
+        .reflection-label {
+            font-size: 10px;
+            color: #ff3300;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            font-weight: normal;
+        }
+
+        .reflection-text {
+            font-size: 12px;
+            line-height: 1.7;
+            color: #999999;
+            max-width: 900px;
+        }
+
+        /* Custom cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ff3300;
+            background: transparent;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Secret Button */
+        .secret-btn {
+            position: fixed;
+            top: 5px;
+            right: 5px;
+            font-family: 'Proggy', 'Perfect DOS VGA 437', 'Fixedsys', monospace;
+            font-size: 8px;
+            color: #333333;
+            padding: 2px 4px;
+            border: 1px solid #222222;
+            background: transparent;
+            cursor: none;
+            pointer-events: all;
+            z-index: 10001;
+            transition: color 0.2s;
+        }
+
+        .secret-btn:hover {
+            color: #ff3300;
+            border-color: #ff3300;
+        }
+
+        @media (max-width: 768px) {
+            .info-panel {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                padding: 15px 20px;
+            }
+            
+            .reflection-panel {
+                padding: 15px 20px;
+            }
+            
+            .cursor {
+                display: none;
+            }
+            
+            .secret-btn {
+                cursor: pointer;
+            }
+            
+            * {
+                cursor: default;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor"></div>
+    
+    <button class="secret-btn">SECRET BUTTON</button>
+
+    <!-- Canvas Container with Info Panel -->
+    <div class="canvas-container">
+        <!-- Info Panel -->
+        <div class="info-panel">
+            <div class="system-title">Gesture Field</div>
+            
+            <div>
+                <div class="section-label">Rules</div>
+                <div class="rules-list">
+                    01 — Grid particles respond to cursor proximity<br>
+                    02 — Velocity creates directional flow<br>
+                    03 — Distance determines influence strength<br>
+                    04 — Equilibrium restores when cursor exits
+                </div>
+            </div>
+            
+            <div>
+                <div class="section-label">Controls</div>
+                <div class="control-text">
+                    Move cursor only. No clicking required.
+                </div>
+            </div>
+        </div>
+
+        <canvas id="canvas"></canvas>
+    </div>
+
+    <!-- Reflection Panel - Scroll to See -->
+    <div class="reflection-panel">
+        <div class="reflection-label">v2 Reflection</div>
+        <div class="reflection-text">
+            Removing click events transformed interaction from discrete to continuous. The cursor becomes 
+            a field generator rather than a trigger mechanism. Particles exist in constant equilibrium, 
+            disturbed only by proximity and velocity. The grid structure makes the field visible through 
+            displacement patterns. Gentle movement creates smooth orbital flows; rapid movement reveals 
+            field boundaries. This gesture discipline rewards exploration over action—the system responds 
+            to presence and motion rather than intent. The constraint forces attention to movement quality, 
+            making the cursor path itself the primary expression.
+        </div>
+        
+        <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #222222;">
+            <div class="reflection-label">What Changed from v1</div>
+            <div class="reflection-text">
+                Four inputs collapsed to one: cursor position and velocity. Four canvases became one field. 
+                Navy accent removed—only orange with vertical gradient. Hidden trigger became visible secret 
+                button with purpose.
+            </div>
+        </div>
+        
+        <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #222222;">
+            <div class="reflection-label">What Became Clearer</div>
+            <div class="reflection-text">
+                Velocity is mechanically rich. Vertical gradient creates spatial awareness. Grid makes 
+                displacement visible. Continuous response demands clean equilibrium—every particle knows 
+                home and returns smoothly.
+            </div>
+        </div>
+        
+        <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #222222;">
+            <div class="reflection-label">What Was Removed and Why</div>
+            <div class="reflection-text">
+                Click/drag removed for continuous interaction. Navy removed for visual clarity. Multiple 
+                sections removed for singular focus. Metadata labels removed—system explains through doing. 
+                Effects removed for direct legibility.
+            </div>
+        </div>
+        
+        <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #222222;">
+            <div class="reflection-label">v3 Risk</div>
+            <div class="reflection-text">
+                Mediapipe Hands + 3D: hand distance controls Z-axis, palm rotation affects field orientation, 
+                finger spread modulates radius. 3D wireframe or point cloud that particles orbit. Risk is 
+                biological input noise breaking gesture precision.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Custom cursor
+        const cursor = document.querySelector('.cursor');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Secret button
+        const secretBtn = document.querySelector('.secret-btn');
+        let rainbowMode = false;
+        let rainbowStartTime = 0;
+
+        secretBtn.addEventListener('click', () => {
+            rainbowMode = true;
+            rainbowStartTime = Date.now();
+        });
+
+        // ========================================
+        // GESTURE FIELD SYSTEM
+        // ========================================
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+        
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // Mouse tracking
+        let mouseX = width / 2;
+        let mouseY = height / 2;
+        let prevMouseX = mouseX;
+        let prevMouseY = mouseY;
+        let velocityX = 0;
+        let velocityY = 0;
+        let cursorSpeed = 0;
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            canvas.style.width = width + 'px';
+            canvas.style.height = height + 'px';
+            
+            ctx.scale(dpr, dpr);
+            
+            initParticles();
+        }
+
+        // Track mouse
+        document.addEventListener('mousemove', (e) => {
+            prevMouseX = mouseX;
+            prevMouseY = mouseY;
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            // Calculate velocity
+            const dx = mouseX - prevMouseX;
+            const dy = mouseY - prevMouseY;
+            velocityX = dx * 0.3;
+            velocityY = dy * 0.3;
+            
+            // Calculate cursor speed
+            cursorSpeed = Math.sqrt(dx * dx + dy * dy);
+        });
+
+        // Particle system
+        class Particle {
+            constructor(x, y) {
+                this.baseX = x;
+                this.baseY = y;
+                this.x = x;
+                this.y = y;
+                this.vx = 0;
+                this.vy = 0;
+            }
+
+            update() {
+                // Distance to cursor
+                const dx = this.x - mouseX;
+                const dy = this.y - mouseY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                // Influence radius
+                const influenceRadius = 200;
+                
+                if (dist < influenceRadius && dist > 0) {
+                    const influence = 1 - (dist / influenceRadius);
+                    
+                    // Perpendicular vector for orbital motion
+                    const perpX = -dy / dist;
+                    const perpY = dx / dist;
+                    
+                    // Speed multiplier based on cursor speed
+                    const speedMultiplier = 1 + (cursorSpeed * 0.05);
+                    
+                    // Apply orbital force with speed influence
+                    this.vx += perpX * influence * 0.5 * speedMultiplier;
+                    this.vy += perpY * influence * 0.5 * speedMultiplier;
+                    
+                    // Add velocity influence (directional flow)
+                    this.vx += velocityX * influence * 0.1 * speedMultiplier;
+                    this.vy += velocityY * influence * 0.1 * speedMultiplier;
+                }
+                
+                // Return to home
+                this.vx += (this.baseX - this.x) * 0.02;
+                this.vy += (this.baseY - this.y) * 0.02;
+                
+                // Friction
+                this.vx *= 0.88;
+                this.vy *= 0.88;
+                
+                // Update position
+                this.x += this.vx;
+                this.y += this.vy;
+            }
+
+            draw() {
+                // Check rainbow mode
+                const now = Date.now();
+                const inRainbow = rainbowMode && (now - rainbowStartTime) < 5000;
+                
+                if (inRainbow) {
+                    // Turn off rainbow mode after 5 seconds
+                    if (now - rainbowStartTime >= 5000) {
+                        rainbowMode = false;
+                    }
+                }
+                
+                // Distance from home
+                const displacement = Math.sqrt(
+                    (this.x - this.baseX) ** 2 + 
+                    (this.y - this.baseY) ** 2
+                );
+                const activation = Math.min(displacement / 40, 1);
+                
+                // Size and opacity
+                const baseSize = 2;
+                const size = baseSize + activation * 2;
+                const opacity = 0.6 + activation * 0.4;
+                
+                // Color based on Y position (top = orange, bottom = white)
+                let r, g, b;
+                
+                if (inRainbow) {
+                    // Rainbow pulsing
+                    const pulse = (now - rainbowStartTime) / 1000; // Time in seconds
+                    const hue = ((this.baseX + this.baseY + pulse * 100) % 360);
+                    const rgb = hslToRgb(hue / 360, 1, 0.5);
+                    r = rgb[0];
+                    g = rgb[1];
+                    b = rgb[2];
+                } else {
+                    // Vertical gradient: orange at top, white at bottom
+                    const yRatio = this.y / height;
+                    
+                    // Orange (255, 51, 0) to White (255, 255, 255)
+                    r = 255;
+                    g = Math.floor(51 + (204 * yRatio)); // 51 -> 255
+                    b = Math.floor(0 + (255 * yRatio));  // 0 -> 255
+                }
+                
+                // Glow when activated
+                if (activation > 0.15) {
+                    const glowSize = size * 4;
+                    const gradient = ctx.createRadialGradient(
+                        this.x, this.y, 0,
+                        this.x, this.y, glowSize
+                    );
+                    gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${opacity * 0.4})`);
+                    gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, glowSize, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Core particle
+                ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // HSL to RGB conversion for rainbow
+        function hslToRgb(h, s, l) {
+            let r, g, b;
+
+            if (s === 0) {
+                r = g = b = l;
+            } else {
+                const hue2rgb = (p, q, t) => {
+                    if (t < 0) t += 1;
+                    if (t > 1) t -= 1;
+                    if (t < 1/6) return p + (q - p) * 6 * t;
+                    if (t < 1/2) return q;
+                    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                    return p;
+                };
+
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                r = hue2rgb(p, q, h + 1/3);
+                g = hue2rgb(p, q, h);
+                b = hue2rgb(p, q, h - 1/3);
+            }
+
+            return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+        }
+
+        // Initialize particles
+        const particles = [];
+
+        function initParticles() {
+            particles.length = 0;
+            
+            const spacing = 50;
+            const cols = Math.floor(width / spacing);
+            const rows = Math.floor(height / spacing);
+            
+            const offsetX = (width - (cols - 1) * spacing) / 2;
+            const offsetY = (height - (rows - 1) * spacing) / 2;
+            
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    const x = offsetX + col * spacing;
+                    const y = offsetY + row * spacing;
+                    particles.push(new Particle(x, y));
+                }
+            }
+        }
+
+        // Decay velocity and speed
+        function decayVelocity() {
+            velocityX *= 0.9;
+            velocityY *= 0.9;
+            cursorSpeed *= 0.9;
+        }
+
+        // Animation loop
+        function animate() {
+            // Clear with pure black
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, width, height);
+            
+            // Decay velocity
+            decayVelocity();
+            
+            // Update and draw particles
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            
+            requestAnimationFrame(animate);
+        }
+
+        // Touch support
+        let touchActive = false;
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            touchActive = true;
+            const touch = e.touches[0];
+            mouseX = touch.clientX;
+            mouseY = touch.clientY;
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (touchActive) {
+                const touch = e.touches[0];
+                prevMouseX = mouseX;
+                prevMouseY = mouseY;
+                mouseX = touch.clientX;
+                mouseY = touch.clientY;
+                
+                const dx = mouseX - prevMouseX;
+                const dy = mouseY - prevMouseY;
+                velocityX = dx * 0.3;
+                velocityY = dy * 0.3;
+                cursorSpeed = Math.sqrt(dx * dx + dy * dy);
+            }
+        });
+
+        canvas.addEventListener('touchend', () => {
+            touchActive = false;
+        });
+
+        // Initialize
+        resize();
+        window.addEventListener('resize', resize);
+        animate();
+    </script>
+</body>
+</html>
